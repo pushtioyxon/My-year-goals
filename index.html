@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Ideal Yil 2027 — Maqsad, reja, intizom</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F4; --ink:#0E0F12; --muted:#6B7280; --line:#E3E6EC;
+  --green:#14A06A; --mint:#2EDB9B; --mint-soft:#DDF8EC;
+  --yellow:#FFE45C; --yellow-2:#FFD93D; --dead:#F2EDDF; --red:#E5484D;
+  --card:#fff; --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:20px;line-height:.9}
+.logo small{display:block;font-size:6.5px;letter-spacing:.12em;font-weight:700;margin-top:2px}
+.year{background:var(--mint);font-weight:700;padding:6px 14px;border-radius:10px;font-size:15px}
+h1{font-size:32px;font-weight:900;letter-spacing:-.035em;text-align:center;margin:14px 0 14px;line-height:1.05}
+h1 em,h2 em{font-style:normal;color:var(--green)}
+h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:22px 0 10px}
+.sub{color:var(--muted);text-align:center;font-size:14px;margin:-6px 0 14px;line-height:1.45}
+.hand{font-family:Caveat,cursive}
+
+/* stepper */
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+.steps::-webkit-scrollbar{display:none}
+.st{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 12px 6px 6px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.st b{width:22px;height:22px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;color:var(--ink)}
+.st.on{background:var(--ink);color:#fff}.st.on b{background:var(--mint);color:var(--ink)}
+.st.done b{background:var(--mint-soft);color:var(--green)}
+
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 14px 7px 7px;font-weight:700;font-size:14px}
+.pill i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-size:14px}
+.pill.plain{padding:7px 14px}
+.pill.hl{background:var(--mint)}
+.arrow{align-self:center;color:#9AA1AC;font-weight:700}
+
+.card{background:var(--card);border-radius:var(--r);padding:16px}
+.row{display:flex;gap:8px}
+.field{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;outline:none;min-width:0}
+.field:focus{border-color:var(--mint)}
+.btn{background:var(--ink);color:#fff;font-weight:700;border-radius:12px;padding:11px 16px;font-size:15px;white-space:nowrap}
+.btn.g{background:var(--mint);color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.35}
+
+/* timer */
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tval{font-size:30px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tbar{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:6px}
+.tbar div{height:100%;background:var(--mint);transition:width .9s linear}
+
+/* stickers */
+.board{background:#fff;border-radius:var(--r);padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.sticky{position:relative;background:var(--yellow);aspect-ratio:1/0.9;border-radius:3px;display:grid;place-items:center;text-align:center;padding:10px 8px;font-family:Caveat,cursive;font-weight:600;font-size:21px;line-height:1.05;box-shadow:0 6px 10px -6px rgba(0,0,0,.25);word-break:break-word}
+.sticky .x{position:absolute;top:2px;right:4px;font-family:Inter;font-size:15px;color:#8a7a20;width:24px;height:24px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 10px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
+.chip.on{background:var(--ink);color:#fff}
+.count{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px;color:var(--muted);font-weight:600}
+.count b{color:var(--ink)}
+
+/* buffet */
+.bboard{background:#fff;border-radius:var(--r);padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.bs{position:relative;aspect-ratio:1;border-radius:3px;background:var(--dead);display:grid;place-items:center;text-align:center;padding:5px;font-family:Caveat,cursive;font-size:15px;line-height:1;color:#9b958a;text-decoration:line-through;word-break:break-word}
+.bs.on{background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;outline:3px solid var(--mint);transform:scale(1.04);box-shadow:0 8px 14px -8px rgba(0,0,0,.35)}
+.bs.on::after{content:"✓";position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font:700 12px Inter;display:grid;place-items:center;text-decoration:none}
+
+/* deadlines */
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px 12px}
+.dli{display:flex;flex-direction:column;align-items:center}
+.dli .sticky{width:100%;aspect-ratio:1/.75;font-size:20px}
+.dpill{margin-top:-14px;position:relative;background:#fff;border-radius:999px;padding:5px 10px 5px 5px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.dpill i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-size:11px}
+.dpill input{position:absolute;inset:0;opacity:0;width:100%}
+.ach{margin-top:20px}
+.ach h3{margin:0 0 10px;font-size:20px;font-weight:800}.ach h3 span{font-size:14px;color:var(--muted);font-weight:500}
+.ok,.no{display:flex;gap:10px;align-items:center;font-weight:700;margin:8px 0}
+.ok i,.no i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;flex:0 0 auto}
+.ok i{background:var(--green)}.no i{background:var(--red)}
+.no span{text-decoration:line-through;color:var(--muted);font-weight:600}
+.note{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:14px;line-height:1.45}
+
+/* tree */
+.goalbox{background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;max-width:340px;margin:0 auto}
+.goalbox .ic{width:42px;height:42px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.goalbox .t{font-size:19px;font-weight:800;line-height:1.15}
+.vline{width:2px;height:18px;background:#C9CED6;margin:0 auto}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;border-top:2px solid #C9CED6;padding-top:14px;position:relative}
+.sub-c{position:relative;background:#fff;border-radius:14px;padding:12px;text-align:center;border:2px solid transparent}
+.sub-c.on{border-color:var(--mint)}
+.sub-c .t{font-weight:800;font-size:15px;margin-top:4px;line-height:1.2}
+.sub-c .x{position:absolute;top:4px;right:6px;color:var(--muted);font-size:14px}
+.sub-c .n{font-size:12px;color:var(--muted);margin-top:4px}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.task-c{position:relative;background:linear-gradient(160deg,#2ccf8f,#16a36b);color:#fff;border-radius:14px;padding:12px;text-align:center}
+.task-c .lbl{color:rgba(255,255,255,.75)}
+.task-c .t{font-weight:800;font-size:15px;margin-top:4px;line-height:1.2}
+.task-c.done .t{text-decoration:line-through;opacity:.7}
+.task-c .x{position:absolute;top:4px;right:7px;color:rgba(255,255,255,.8);font-size:14px}
+.motto{text-align:center;font-weight:800;font-size:17px;margin-top:20px}.motto em{font-style:normal;color:var(--green)}
+.addline{margin-top:12px}
+
+/* notebook */
+.nb{position:relative;background:#fff;border-radius:14px;padding:26px 16px 10px 46px;margin-bottom:22px;box-shadow:0 10px 24px -14px rgba(0,0,0,.25);
+  background-image:repeating-linear-gradient(#fff 0 39px,#E7E9EE 39px 40px);background-position:0 50px}
+.nb::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:1.5px;background:#F2A3A3}
+.rings{position:absolute;top:-9px;left:24px;right:24px;display:flex;justify-content:space-between}
+.rings span{width:11px;height:19px;border:2px solid #B9BEC8;border-radius:6px;background:var(--bg)}
+.nbh{display:flex;justify-content:space-between;align-items:baseline;height:40px;gap:8px}
+.nbh .t{font-family:Caveat,cursive;font-size:26px;font-weight:700;line-height:1}
+.nbh .d{position:relative;font-family:Caveat,cursive;font-size:21px;color:var(--green);font-weight:700;white-space:nowrap}
+.nbh .d input{position:absolute;inset:0;opacity:0;width:100%}
+.nbi{display:flex;align-items:center;gap:10px;height:40px;font-family:Caveat,cursive;font-size:22px;font-weight:600}
+.cb{width:22px;height:22px;border:2px solid #3A3F4A;border-radius:4px;display:grid;place-items:center;flex:0 0 auto;background:#fff;color:#fff;font:700 13px Inter}
+.cb.on{background:var(--mint);border-color:var(--green);color:var(--ink)}
+.nbi.done span{text-decoration:line-through;color:#8D93A0}
+.nbi>span:not(.cb){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nbi .x{color:#B0B5BF;font:500 14px Inter}
+.nbadd{display:flex;gap:6px;height:40px;align-items:center}
+.nbadd input{flex:1;border:0;background:transparent;font-family:Caveat,cursive;font-size:22px;outline:none;min-width:0}
+.nbmeta{font:600 12px Inter;color:var(--muted);margin-top:4px}
+
+/* levels */
+.lv{display:flex;flex-direction:column;gap:9px}
+.lvi{background:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;align-self:flex-start;text-align:left;transition:.2s}
+.lvi .h{display:flex;align-items:baseline;gap:16px}
+.lvi .num{font-size:24px;font-weight:900;color:var(--green)}.lvi .num small{font-size:11px;color:var(--muted);font-weight:600}
+.lvi .nm{font-weight:800;font-size:17px}
+.lvi .ds{font-size:14px;color:var(--muted);line-height:1.45;margin-top:8px;display:none}
+.lvi.on{background:linear-gradient(90deg,#16a36b,#6be8b5);color:#0b2d20}
+.lvi.on .num{color:#0E0F12}.lvi.on .ds{display:block;color:#0b2d20}.lvi.on .num small{color:#0b2d20}
+.lvi.on::after{content:"✓ Men hozir shu darajadaman";font-size:12px;font-weight:800;margin-top:8px}
+
+/* brain */
+.br{display:flex;flex-direction:column;gap:10px}
+.bri{background:#fff;border-radius:14px;padding:14px 16px}
+.bri .h{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px}
+.bri .h b{color:var(--green)}
+.bri .e{font-size:22px}
+.bri p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3d424c}
+.tip{background:var(--mint-soft);border-radius:10px;padding:9px 11px;font-size:13.5px;margin-top:10px;line-height:1.45}
+.tip b{color:var(--green)}
+
+/* nav */
+.navbtns{display:flex;gap:10px;margin-top:22px}
+.navbtns .btn{flex:1;padding:14px}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.bottom .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:12px;font-size:12px;font-weight:700;color:var(--muted)}
+.tab .e{font-size:20px;filter:grayscale(1);opacity:.6}
+.tab.on{color:var(--ink);background:var(--mint-soft)}.tab.on .e{filter:none;opacity:1}
+
+/* checklist */
+.dayhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dayhead .d{font-weight:800;font-size:18px}.dayhead .w{color:var(--muted);font-size:13px;font-weight:600}
+.prog{display:flex;align-items:center;gap:14px}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--mint) calc(var(--p)*1%),var(--bg) 0);display:grid;place-items:center;flex:0 0 auto}
+.ring span{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.week{display:flex;gap:6px;margin-top:14px}
+.wd{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
+.wd div{height:30px;border-radius:8px;background:var(--bg);margin-bottom:4px;position:relative;overflow:hidden}
+.wd div i{position:absolute;left:0;right:0;bottom:0;background:var(--mint)}
+.wd.today{color:var(--ink)}
+.cl{display:flex;flex-direction:column}
+.cli{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px;text-align:left;width:100%}
+.cli:last-child{border-bottom:0}
+.cli>span:not(.cb){flex:1;line-height:1.35}
+.cli.done span{text-decoration:line-through;color:var(--muted)}
+.cli .x{color:var(--red);font-size:13px;font-weight:700}
+.cli .src{font-size:11px;color:var(--green);font-weight:700;display:block;text-decoration:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{background:#fff;border-radius:14px;padding:12px 14px}
+.stat b{font-size:24px;font-weight:900;display:block}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.sechead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+.sechead h2{margin:0}
+
+/* journal */
+.jnav{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:8px}
+.jnav button.ar{width:40px;height:40px;border-radius:10px;background:var(--bg);font-size:18px;font-weight:800}
+.jnav .c{text-align:center}.jnav .c b{display:block;font-size:17px;font-weight:800}.jnav .c span{font-size:12px;color:var(--muted);font-weight:600}
+.jblk{background:#fff;border-radius:14px;padding:14px;margin-top:10px}
+.jblk label{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
+.jblk label small{font-weight:500;color:var(--muted)}
+.jblk textarea{width:100%;border:0;outline:none;resize:none;min-height:70px;font-family:Caveat,cursive;font-size:22px;line-height:28px;background:repeating-linear-gradient(#fff 0 27px,#E7E9EE 27px 28px);padding:0}
+.moods{display:flex;justify-content:space-between;gap:6px}
+.moods button{flex:1;font-size:26px;padding:6px 0;border-radius:12px;background:var(--bg);filter:grayscale(.8);opacity:.55}
+.moods button.on{background:var(--mint-soft);filter:none;opacity:1;outline:2px solid var(--mint)}
+.lvlbtns{display:flex;gap:6px}
+.lvlbtns button{flex:1;padding:10px 0;border-radius:10px;background:var(--bg);font-weight:900}
+.lvlbtns button.on{background:var(--ink);color:#fff}
+.top3{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.top3:last-child{border-bottom:0}
+.top3 input{flex:1;border:0;outline:none;padding:10px 0;font-family:Caveat,cursive;font-size:22px;background:transparent;min-width:0}
+.top3.done input{text-decoration:line-through;color:#8D93A0}
+.past{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.past button{flex:0 0 auto;background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;text-align:center}
+.past button span{display:block;font-size:18px}
+.saved{font-size:12px;color:var(--green);font-weight:700;text-align:center;margin-top:10px;height:16px}
+
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:50;max-width:88vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;color:#9AA1AC;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">IDEAL YIL<small>by Sevara</small></div>
+    <div class="year">2027</div>
+  </div>
+  <main id="app"></main>
+  <div class="foot">©manba Davronbek Turdiev</div>
+</div>
+<nav class="bottom"><div class="in" id="tabs"></div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+try{ if(tg){ tg.ready(); tg.expand(); if(tg.setHeaderColor) tg.setHeaderColor('#EEF0F4'); if(tg.setBackgroundColor) tg.setBackgroundColor('#EEF0F4'); } }catch(e){}
+const hap = {
+  tap(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} },
+  ok(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); }catch(e){} },
+  err(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('error'); }catch(e){} }
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2,9);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const MONTHS = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentyabr','oktyabr','noyabr','dekabr'];
+const WD = ['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+const WDS = ['Ya','Du','Se','Ch','Pa','Ju','Sh'];
+const keyOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const todayKey = () => keyOf(new Date());
+const fmt = k => { if(!k) return ''; const d=fromKey(k); return d.getDate()+'-'+MONTHS[d.getMonth()]+', '+d.getFullYear(); };
+const fmtShort = k => { if(!k) return ''; const d=fromKey(k); return d.getDate()+'-'+MONTHS[d.getMonth()]; };
+const addDays = (k,n) => { const d=fromKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const rot = id => { let h=0; for(const c of String(id)) h=(h*31+c.charCodeAt(0))|0; return ((Math.abs(h)%7)-3)*0.8; };
+
+const DEFAULT_CL = [
+  'Ertalab bugungi 3 ta asosiy ishni yozdim',
+  'Kamida 1 ta lokal topshiriqni bajardim',
+  '25 daqiqa telefonsiz fokus (chuqur ish)',
+  'Maqsadlarim va dedlaynlarni ko‘zdan kechirdim',
+  'Kitob o‘qidim yoki yangi narsa o‘rgandim',
+  'Jismoniy faollik: mashq yoki yurish',
+  'Kun yakunida kundalik yozdim'
+];
+const SUGGEST = ['Ingliz tilini o‘rganish','10 kg ozish','Sport zalga borish','Oilaga ko‘proq vaqt','Kitob o‘qish','Yangi loyiha','Sog‘lig‘imga qarash','Pul jamg‘arish','Sayohat qilish','Mashina olish','Gitara chalish','Blog ochish','Erta turish','Kurs tugatish','Uy ta’miri','Marafon yugurish','Investitsiya','Xayriya','Yangi kasb','Suzishni o‘rganish'];
+const STEPS = [
+  ['Keshni bo‘shatish','Kesh'],['Baffet qoidasi','Baffet'],['Dedlaynlar','Dedlayn'],
+  ['Maqsadni bo‘lish','Bo‘lish'],['Lokal topshiriqlar','Topshiriq'],['Intizom','Intizom'],['Miya tizimlari','Miya']
+];
+const LEVELS = [
+  ['Voy dod','Hamma ish oxirgi daqiqada. Dedlayn yaqinlashgandagina vahima bilan harakat boshlanadi — asosiy dvigatel qo‘rquv.','Kichik boshlang: har kuni faqat 1 ta lokal topshiriq.'],
+  ['Yana kimdir bor','Nazorat tashqaridan keladi: boshliq, ota-ona yoki murabbiy so‘rasa bajariladi. Hech kim so‘ramasa — ish to‘xtaydi.','Har kuni checklistni o‘zingiz belgilang — nazoratchi o‘zingiz bo‘ling.'],
+  ['Bu yerda men boshliqman','O‘zingizga o‘zingiz buyruq berasiz va iroda kuchi bilan bajarasiz. Natija bor, lekin bu ko‘p kuch talab qiladi va charchatadi.','Iroda o‘rniga tizim quring: bir xil vaqt, bir xil joy, bir xil ketma-ketlik.'],
+  ['Ongli hayot','Odatlar shakllangan. Nima uchun qilayotganingizni bilasiz, reja va tizim sizni olib boradi — iroda kam sarflanadi.','Kundalikda haftalik tahlil qiling va maqsadlarni yangilab boring.'],
+  ['Superodam','Intizom tabiatga aylangan. Maqsad sari harakat tish yuvishdek oddiy — o‘zingizni majburlashingiz shart emas.','Shu darajani saqlang va boshqalarga ham yo‘l ko‘rsating.']
+];
+
+/* ---------- state ---------- */
+const KEY = 'idealyil_2027_v1';
+function defaults(){
+  return { v:1, updated:0, tab:'plan', step:0, stickers:[], subgoals:[], level:null,
+    timer:{endAt:null,left:1200}, activeGoal:null, activeSub:null,
+    checklist:{ items: DEFAULT_CL.map(t=>({id:uid(),text:t})), days:{} },
+    journal:{}, jdate:null };
+}
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign(defaults(), JSON.parse(raw)); }catch(e){}
+  return defaults();
+}
+let S = load();
+S.jdate = todayKey();
+
+const cloud = (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) ? tg.CloudStorage : null;
+let cloudT = null;
+function save(){
+  S.updated = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if(cloud){ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1200); }
+}
+function cloudSave(){
+  try{
+    const str = JSON.stringify(S), size = 3800, n = Math.ceil(str.length/size);
+    for(let i=0;i<n;i++) cloud.setItem('iy_'+i, str.slice(i*size,(i+1)*size));
+    cloud.setItem('iy_n', String(n));
+  }catch(e){}
+}
+function cloudLoad(){
+  if(!cloud) return;
+  try{
+    cloud.getItem('iy_n', (err,v)=>{
+      const n = parseInt(v,10); if(err || !n) return;
+      const keys = []; for(let i=0;i<n;i++) keys.push('iy_'+i);
+      cloud.getItems(keys, (e2,vals)=>{
+        if(e2 || !vals) return;
+        try{
+          const data = JSON.parse(keys.map(k=>vals[k]||'').join(''));
+          if(data && data.updated > S.updated){
+            S = Object.assign(defaults(), data); S.jdate = todayKey();
+            try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+            render();
+          }
+        }catch(e){}
+      });
+    });
+  }catch(e){}
+}
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+const chosen = () => S.stickers.filter(s=>s.chosen);
+const subsOf = gid => S.subgoals.filter(s=>s.goalId===gid);
+
+/* ---------- timer ---------- */
+function timeLeft(){ return S.timer.endAt ? Math.max(0, Math.round((S.timer.endAt-Date.now())/1000)) : S.timer.left; }
+function tickTimer(){
+  const el = $('#tval'); const left = timeLeft();
+  if(S.timer.endAt && left<=0){ S.timer.endAt=null; S.timer.left=0; save(); hap.ok(); toast('⏰ 20 daqiqa tugadi! Endi eng muhimlarini tanlaymiz.'); if(S.tab==='plan'&&S.step===0) render(); return; }
+  if(el){ el.textContent = pad(Math.floor(left/60))+':'+pad(left%60); const b=$('#tbar'); if(b) b.style.width=(100-left/1200*100)+'%'; }
+}
+setInterval(tickTimer, 1000);
+
+/* ---------- views ---------- */
+function stepper(){
+  return '<div class="steps" id="steps">'+STEPS.map((s,i)=>
+    `<button class="st ${i===S.step?'on':''} ${i<S.step?'done':''}" data-a="step" data-i="${i}"><b>${i<S.step?'✓':i+1}</b>${s[1]}</button>`).join('')+'</div>';
+}
+function navbtns(){
+  const last = S.step===STEPS.length-1;
+  return `<div class="navbtns">${S.step>0?'<button class="btn ghost" data-a="prev">← Orqaga</button>':''}
+    ${last?'<button class="btn g" data-a="tab" data-t="check">Checklistga o‘tish →</button>':'<button class="btn" data-a="next">Keyingi qadam →</button>'}</div>`;
+}
+
+function vDump(){
+  const left = timeLeft(), run = !!S.timer.endAt;
+  return `<h1>Keshni <em>bo‘shatish</em></h1>
+  <div class="pills"><span class="pill"><i>⏱</i>Taymer: 20 daqiqa</span><span class="pill"><i>🗒</i>1 stiker = 1 maqsad</span></div>
+  <p class="sub">Miyangizdagi barcha istak va maqsadlarni o‘ylamasdan yozib chiqing. Baholamang, saralamang — faqat yozing.</p>
+  <div class="card timer"><div style="flex:1"><div class="lbl">Taymer</div><div class="tval" id="tval">${pad(Math.floor(left/60))}:${pad(left%60)}</div><div class="tbar"><div id="tbar" style="width:${100-left/1200*100}%"></div></div></div>
+    <div class="row">${run?'<button class="btn sm ghost" style="background:var(--bg)" data-a="t-pause">Pauza</button>':`<button class="btn sm g" data-a="t-start">${left<1200&&left>0?'Davom':'Boshlash'}</button>`}<button class="btn sm ghost" style="background:var(--bg)" data-a="t-reset">↺</button></div></div>
+  <div class="card"><div class="row"><input class="field" id="stInput" maxlength="60" placeholder="Masalan: Ingliz tilini o‘rganish" enterkeyhint="done"><button class="btn" data-a="add-st">＋</button></div>
+    <div class="lbl" style="margin-top:12px">G‘oya kerakmi? Bosing:</div>
+    <div class="chips">${SUGGEST.filter(t=>!S.stickers.some(s=>s.text===t)).slice(0,10).map(t=>`<button class="chip" data-a="sug" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+    <div class="count"><span>Yozildi: <b>${S.stickers.length}</b> ta</span><span>Tavsiya: 40–50 ta</span></div></div>
+  <div class="board">${S.stickers.length? S.stickers.map(s=>`<div class="sticky" style="transform:rotate(${rot(s.id)}deg)">${esc(s.text)}<button class="x" data-a="del-st" data-id="${s.id}" aria-label="O‘chirish">×</button></div>`).join('') : '<div class="empty">Hali stiker yo‘q. Birinchi maqsadingizni yozing ✍️</div>'}</div>`;
+}
+
+function vBuffet(){
+  const c = chosen().length;
+  return `<h1>Baffet <em>qoidasi</em></h1>
+  <div class="pills"><span class="pill plain">${S.stickers.length||'40–50'} ta maqsad</span><span class="arrow">→</span><span class="pill plain hl">3–4 tasini tanla</span><span class="arrow">→</span><span class="pill plain">Qolganini unut</span></div>
+  <p class="sub">Uorren Baffet qoidasi: eng muhim 3–4 maqsadga to‘liq e’tibor bering. Qolganlari — sizni chalg‘itadigan “yaxshi, lekin kerak emas” ro‘yxat.</p>
+  ${S.stickers.length? `<div class="bboard">${S.stickers.map(s=>`<button class="bs ${s.chosen?'on':''}" data-a="choose" data-id="${s.id}">${esc(s.text)}</button>`).join('')}</div>
+  <div class="count"><span>Tanlandi: <b>${c}</b> / 4</span>${c>=3?'<span style="color:var(--green)">Zo‘r tanlov ✓</span>':'<span>Kamida 3 ta tanlang</span>'}</div>`
+  : `<div class="card empty">Avval 1-qadamda maqsadlaringizni yozing.<br><br><button class="btn sm" data-a="step" data-i="0">← Keshni bo‘shatish</button></div>`}`;
+}
+
+function vDeadline(){
+  const ch = chosen();
+  return `<h1>Dedlaynlarni <em>aniqlash</em></h1>
+  <p class="sub">Har bir tanlangan maqsadga aniq sana qo‘ying. Sana ustiga bosing.</p>
+  ${ch.length? `<div class="dl">${ch.map(s=>`<div class="dli"><div class="sticky" style="transform:rotate(${rot(s.id)}deg)">${esc(s.text)}</div>
+     <label class="dpill"><i>📅</i>${s.deadline?esc(fmt(s.deadline)):'Sana tanlang'}<input type="date" data-dl="${s.id}" value="${esc(s.deadline||'')}"></label></div>`).join('')}</div>`
+  : `<div class="card empty">Avval 2-qadamda 3–4 ta maqsad tanlang.<br><br><button class="btn sm" data-a="step" data-i="1">← Baffet qoidasi</button></div>`}
+  <div class="card ach"><h3>Achievable <span>— erishsa bo‘ladigan maqsad</span></h3>
+    <div class="ok"><i>✓</i>Nima qilishingizni bilib, real muddat qo‘ying</div>
+    <div class="no"><i>✕</i><span>“Bir haftada milliarder bo‘laman”</span></div>
+    <div class="note"><b>Rejalashtirish — bashorat emas:</b> natija belgilangan sanadan sal ertaroq yoki kechroq bo‘lishi mumkin.</div></div>`;
+}
+
+function vSplit(){
+  const ch = chosen();
+  if(!ch.length) return `<h1>Maqsadni <em>bo‘lish</em></h1><div class="card empty">Avval 2-qadamda maqsad tanlang.<br><br><button class="btn sm" data-a="step" data-i="1">← Baffet qoidasi</button></div>`;
+  if(!ch.some(g=>g.id===S.activeGoal)) S.activeGoal = ch[0].id;
+  const g = ch.find(x=>x.id===S.activeGoal);
+  const subs = subsOf(g.id);
+  if(!subs.some(s=>s.id===S.activeSub)) S.activeSub = subs[0] ? subs[0].id : null;
+  const sub = subs.find(s=>s.id===S.activeSub);
+  return `<h1>Maqsadni <em>bo‘lish</em></h1>
+  <p class="sub">Katta maqsad → oraliq maqsadlar → bugun bajarsa bo‘ladigan lokal topshiriqlar.</p>
+  <div class="chips" style="justify-content:center;margin-bottom:16px">${ch.map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-a="goal" data-id="${x.id}">${esc(x.text)}</button>`).join('')}</div>
+  <div class="goalbox"><div class="ic">🎯</div><div><div class="lbl">Maqsad${g.deadline?' · '+esc(fmtShort(g.deadline)):''}</div><div class="t">${esc(g.text)}</div></div></div>
+  <div class="vline"></div>
+  ${subs.length?`<div class="subs">${subs.map(s=>`<button class="sub-c ${s.id===S.activeSub?'on':''}" data-a="sub" data-id="${s.id}"><span class="x" data-a="del-sub" data-id="${s.id}">×</span><div class="lbl">Oraliq maqsad</div><div class="t">${esc(s.title)}</div><div class="n">${s.tasks.filter(t=>t.done).length}/${s.tasks.length} topshiriq</div></button>`).join('')}</div>`:''}
+  <div class="row addline"><input class="field" id="subInput" maxlength="50" placeholder="Oraliq maqsad: masalan, Fitnes zalga chiqish" enterkeyhint="done"><button class="btn" data-a="add-sub">＋</button></div>
+  ${sub?`<div class="vline" style="margin-top:14px"></div>
+    <div class="lbl" style="text-align:center;margin-bottom:8px">“${esc(sub.title)}” uchun lokal topshiriqlar</div>
+    ${sub.tasks.length?`<div class="tasks">${sub.tasks.map(t=>`<div class="task-c ${t.done?'done':''}"><span class="x" data-a="del-task" data-s="${sub.id}" data-id="${t.id}">×</span><div class="lbl">Lokal topshiriq</div><div class="t">${esc(t.text)}</div></div>`).join('')}</div>`:''}
+    <div class="row addline"><input class="field" id="taskInput" data-s="${sub.id}" maxlength="60" placeholder="Masalan: Abonementni gaplashish" enterkeyhint="done"><button class="btn g" data-a="add-task" data-s="${sub.id}">＋</button></div>`:''}
+  <div class="motto">Har kun ozgina — <em>bitta-bitta topshiriq</em></div>`;
+}
+
+function vLocal(){
+  const subs = S.subgoals.filter(s=>chosen().some(g=>g.id===s.goalId));
+  return `<h1>Lokal <em>topshiriqlar</em></h1>
+  <p class="sub">Har bir oraliq maqsad — alohida varaq. Bajarganingizni belgilang. Sana ustiga bosib muddat qo‘ying.</p>
+  ${subs.length? subs.map(s=>{ const g=S.stickers.find(x=>x.id===s.goalId);
+    return `<div class="pills" style="margin-bottom:16px"><span class="pill" style="font-size:13px"><i>🎯</i>Oraliq maqsad: ${esc(s.title)}</span></div>
+    <div class="nb"><div class="rings">${'<span></span>'.repeat(8)}</div>
+      <div class="nbh"><span class="t">${esc(s.title)}</span><label class="d">${s.date?esc(fmtShort(s.date)):'+ sana'}<input type="date" data-sd="${s.id}" value="${esc(s.date||'')}"></label></div>
+      ${s.tasks.map(t=>`<button class="nbi ${t.done?'done':''}" style="width:100%;text-align:left" data-a="tt" data-s="${s.id}" data-id="${t.id}"><span class="cb ${t.done?'on':''}">${t.done?'✓':''}</span><span>${esc(t.text)}</span></button>`).join('')}
+      <div class="nbadd"><span class="cb" style="border-style:dashed;border-color:#B0B5BF"></span><input data-nb="${s.id}" maxlength="60" placeholder="Yangi topshiriq…" enterkeyhint="done"></div>
+      <div class="nbmeta">${g?'Maqsad: '+esc(g.text):''}</div></div>`;}).join('')
+  : `<div class="card empty">Hali oraliq maqsad yo‘q. 4-qadamda maqsadingizni bo‘ling.<br><br><button class="btn sm" data-a="step" data-i="3">← Maqsadni bo‘lish</button></div>`}`;
+}
+
+function vLevels(){
+  return `<h1>Intizomning<br><em>5 ta darajasi:</em></h1>
+  <p class="sub">O‘zingiz hozir qaysi darajada ekaningizni belgilang. Maqsad — har oy bir pog‘ona yuqoriga.</p>
+  <div class="lv">${[4,3,2,1,0].map(i=>`<button class="lvi ${S.level===i+1?'on':''}" style="width:${76+i*6}%" data-a="level" data-i="${i+1}">
+    <div class="h"><span class="num">${i+1}<small>-daraja</small></span><span class="nm">${LEVELS[i][0]}</span></div>
+    <div class="ds">${LEVELS[i][1]}<br><br><b>Keyingi qadam:</b> ${LEVELS[i][2]}</div></button>`).join('')}</div>`;
+}
+
+function vBrain(){
+  return `<h1>Miyamiz <em>tizimlari:</em></h1>
+  <p class="sub">Maqsadga erishish — miyaning uchta tizimi birga ishlashi.</p>
+  <div class="br">
+   <div class="bri"><div class="h"><span class="e">🎯</span><span><b>MAT</b> — Muhimlikni aniqlovchi tizim</span></div>
+    <p>Minglab signallar ichidan nima muhimligini tanlaydi va diqqatni o‘sha yoqqa buradi. U MBT va MDT o‘rtasida “kalit” vazifasini bajaradi.</p>
+    <div class="tip"><b>Amalda:</b> 3–4 maqsadingiz yozilgan va ko‘z oldingizda bo‘lsa, MAT ularni “muhim” deb belgilaydi va kerakli imkoniyatlarni ko‘ra boshlaysiz.</div></div>
+   <div class="bri"><div class="h"><span class="e">⚙️</span><span><b>MBT</b> — Markaziy bajaruvchi tizim</span></div>
+    <p>Diqqatni jamlash, rejalash, qaror qabul qilish va ishni oxiriga yetkazish uchun javobgar. Lekin uning resursi cheklangan va tez charchaydi.</p>
+    <div class="tip"><b>Amalda:</b> bir vaqtda faqat bitta lokal topshiriq. Telefonni boshqa xonaga qo‘yib, 25 daqiqa fokus qiling.</div></div>
+   <div class="bri"><div class="h"><span class="e">💤</span><span><b>MDT</b> — Miyaning defolt tizimi</span></div>
+    <p>Dam olayotganda, xayol surayotganda faollashadi: kelajakni tasavvur qilish, ijod, o‘zini tahlil qilish shu yerda bo‘ladi.</p>
+    <div class="tip"><b>Amalda:</b> keshni bo‘shatish va kundalik yozish aynan shu tizimni ishlatadi. Yurish va dam olish vaqtida eng yaxshi g‘oyalar keladi.</div></div>
+  </div>`;
+}
+
+function vPlan(){
+  const views=[vDump,vBuffet,vDeadline,vSplit,vLocal,vLevels,vBrain];
+  return stepper()+views[S.step]()+navbtns();
+}
+
+/* checklist */
+function dayStat(k){
+  const done = (S.checklist.days[k]||[]).filter(id=>S.checklist.items.some(i=>i.id===id)).length;
+  const total = S.checklist.items.length || 1;
+  return Math.min(100, Math.round(done/total*100));
+}
+function streak(){
+  let k = todayKey(), n = 0;
+  if(dayStat(k) < 100) k = addDays(k,-1);
+  while(dayStat(k) >= 100 && n < 3650){ n++; k = addDays(k,-1); }
+  return n;
+}
+let clEdit = false;
+function vCheck(){
+  const k = todayKey(), d = fromKey(k), doneIds = S.checklist.days[k]||[], p = dayStat(k);
+  const pending = [];
+  S.subgoals.forEach(s=>{ if(!chosen().some(g=>g.id===s.goalId)) return; s.tasks.forEach(t=>{ if(!t.done) pending.push([s,t]); }); });
+  const week=[]; for(let i=6;i>=0;i--) week.push(addDays(k,-i));
+  const doneTasks = S.subgoals.reduce((a,s)=>a+s.tasks.filter(t=>t.done).length,0);
+  return `<h1>Kunlik <em>checklist</em></h1>
+  <div class="card"><div class="dayhead"><div><div class="d">${d.getDate()}-${MONTHS[d.getMonth()]}</div><div class="w">${WD[d.getDay()]}</div></div>
+    <div class="prog"><div class="ring" style="--p:${p}"><span>${p}%</span></div></div></div>
+    <div class="cl">${S.checklist.items.map(it=>{ const on=doneIds.includes(it.id);
+      return clEdit? `<div class="cli"><span>${esc(it.text)}</span><button class="x" data-a="cl-del" data-id="${it.id}">O‘chirish</button></div>`
+      : `<button class="cli ${on?'done':''}" data-a="cl" data-id="${it.id}"><span class="cb ${on?'on':''}">${on?'✓':''}</span><span>${esc(it.text)}</span></button>`;}).join('')}</div>
+    ${clEdit?`<div class="row" style="margin-top:12px"><input class="field" id="clInput" maxlength="70" placeholder="Yangi odat qo‘shish" enterkeyhint="done"><button class="btn" data-a="cl-add">＋</button></div>`:''}
+    <div style="text-align:right;margin-top:10px"><button class="btn sm ghost" style="background:var(--bg)" data-a="cl-edit">${clEdit?'Tayyor':'✎ Tahrirlash'}</button></div>
+    <div class="week">${week.map(w=>{const wd=fromKey(w);return `<div class="wd ${w===k?'today':''}"><div><i style="height:${dayStat(w)}%"></i></div>${WDS[wd.getDay()]}</div>`;}).join('')}</div>
+  </div>
+  <div class="stats"><div class="stat"><b>🔥 ${streak()}</b><span>kun ketma-ket 100%</span></div><div class="stat"><b>✅ ${doneTasks}</b><span>lokal topshiriq bajarildi</span></div></div>
+  <div class="sechead"><h2>Rejadagi <em>topshiriqlar</em></h2></div>
+  <div class="card">${pending.length? `<div class="cl">${pending.slice(0,8).map(([s,t])=>`<button class="cli" data-a="tt" data-s="${s.id}" data-id="${t.id}"><span class="cb"></span><span>${esc(t.text)}<span class="src">${esc(s.title)}${s.date?' · '+esc(fmtShort(s.date)):''}</span></span></button>`).join('')}</div>${pending.length>8?`<div class="nbmeta" style="text-align:center">yana ${pending.length-8} ta — “Topshiriq” bo‘limida</div>`:''}`
+    : `<div class="empty" style="padding:14px">Bajarilmagan topshiriq yo‘q. <button class="btn sm" data-a="gostep" data-i="3">Topshiriq qo‘shish</button></div>`}</div>
+  ${S.level?`<div class="card" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700">Intizom darajangiz: <span style="color:var(--green)">${S.level}-daraja · ${LEVELS[S.level-1][0]}</span></span><button class="btn sm ghost" style="background:var(--bg)" data-a="gostep" data-i="5">→</button></div>`:''}`;
+}
+
+/* journal */
+const MOODS=['😞','😕','😐','🙂','😄'];
+function jEntry(k){ return S.journal[k] || {mood:null,top:[{t:'',d:false},{t:'',d:false},{t:'',d:false}],step:'',grat:'',learn:'',level:null,tomorrow:''}; }
+function vJournal(){
+  const k = S.jdate, d = fromKey(k), e = jEntry(k), isToday = k===todayKey();
+  const past = Object.keys(S.journal).filter(x=>x!==k && hasContent(S.journal[x])).sort().reverse().slice(0,20);
+  return `<h1>Mening <em>kundaligim</em></h1>
+  <div class="jnav"><button class="ar" data-a="j-prev">‹</button><div class="c"><b>${d.getDate()}-${MONTHS[d.getMonth()]}, ${d.getFullYear()}</b><span>${WD[d.getDay()]}${isToday?' · bugun':''}</span></div>
+    <button class="ar" data-a="j-next" ${isToday?'disabled style="opacity:.3"':''}>›</button></div>
+  ${!isToday?'<div style="text-align:center;margin-top:8px"><button class="btn sm ghost" data-a="j-today">Bugunga qaytish</button></div>':''}
+  <div class="jblk"><label>Kayfiyatim</label><div class="moods">${MOODS.map((m,i)=>`<button class="${e.mood===i?'on':''}" data-a="j-mood" data-i="${i}">${m}</button>`).join('')}</div></div>
+  <div class="jblk"><label>Bugungi 3 ta asosiy ish <small>— bajarganda belgilang</small></label>
+    ${e.top.map((t,i)=>`<div class="top3 ${t.d?'done':''}"><button class="cb ${t.d?'on':''}" data-a="j-top" data-i="${i}">${t.d?'✓':''}</button><input data-jt="${i}" value="${esc(t.t)}" maxlength="80" placeholder="${i+1}. …"></div>`).join('')}</div>
+  <div class="jblk"><label>Bugun qaysi maqsadim sari qadam qo‘ydim?</label><textarea data-j="step" rows="2">${esc(e.step)}</textarea></div>
+  <div class="jblk"><label>Minnatdorman… <small>— 3 ta narsa</small></label><textarea data-j="grat" rows="3">${esc(e.grat)}</textarea></div>
+  <div class="jblk"><label>Bugun nima o‘rgandim / xulosam</label><textarea data-j="learn" rows="2">${esc(e.learn)}</textarea></div>
+  <div class="jblk"><label>Bugungi intizom darajam</label><div class="lvlbtns">${[1,2,3,4,5].map(n=>`<button class="${e.level===n?'on':''}" data-a="j-level" data-i="${n}">${n}</button>`).join('')}</div>
+    ${e.level?`<div class="nbmeta" style="margin-top:8px">${e.level}-daraja: ${LEVELS[e.level-1][0]}</div>`:''}</div>
+  <div class="jblk"><label>Ertangi kunning eng muhim ishi</label><textarea data-j="tomorrow" rows="2">${esc(e.tomorrow)}</textarea></div>
+  <div class="saved" id="saved"></div>
+  ${past.length?`<h2 style="font-size:18px">Oldingi yozuvlar</h2><div class="past">${past.map(p=>`<button data-a="j-go" data-k="${p}"><span>${S.journal[p].mood!=null?MOODS[S.journal[p].mood]:'📝'}</span>${esc(fmtShort(p))}</button>`).join('')}</div>`:''}`;
+}
+function hasContent(e){ return e && (e.mood!=null || e.level || e.step || e.grat || e.learn || e.tomorrow || (e.top||[]).some(t=>t.t)); }
+function jSet(fn){ const k=S.jdate; const e=jEntry(k); fn(e); S.journal[k]=e; save(); const sv=$('#saved'); if(sv){ sv.textContent='✓ Saqlandi'; clearTimeout(jSet._t); jSet._t=setTimeout(()=>{sv.textContent='';},1200);} }
+
+/* ---------- render ---------- */
+function render(){
+  const app = $('#app');
+  app.innerHTML = S.tab==='plan' ? vPlan() : S.tab==='check' ? vCheck() : vJournal();
+  $('#tabs').innerHTML = [['plan','🗺️','Yo‘l xaritasi'],['check','✅','Checklist'],['journal','📔','Kundalik']]
+    .map(([t,e,l])=>`<button class="tab ${S.tab===t?'on':''}" data-a="tab" data-t="${t}"><span class="e">${e}</span>${l}</button>`).join('');
+  if(S.tab==='plan'){ const on=document.querySelector('.st.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'}); }
+  try{ if(tg && tg.BackButton){ (S.tab==='plan'&&S.step>0) ? tg.BackButton.show() : tg.BackButton.hide(); } }catch(e){}
+}
+function go(step){ S.step=Math.max(0,Math.min(STEPS.length-1,step)); save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+try{ tg && tg.BackButton && tg.BackButton.onClick(()=>go(S.step-1)); }catch(e){}
+
+/* ---------- actions ---------- */
+function addSticker(text){
+  text = (text||'').trim(); if(!text) return false;
+  if(S.stickers.some(s=>s.text.toLowerCase()===text.toLowerCase())){ toast('Bu maqsad allaqachon bor'); return false; }
+  S.stickers.push({id:uid(),text,chosen:false,deadline:''}); hap.tap(); save(); return true;
+}
+function findTask(sid,tid){ const s=S.subgoals.find(x=>x.id===sid); return s && [s, s.tasks.find(t=>t.id===tid)]; }
+function addTask(sid, text){
+  text=(text||'').trim(); if(!text) return false; const s=S.subgoals.find(x=>x.id===sid); if(!s) return false;
+  s.tasks.push({id:uid(),text,done:false}); hap.tap(); save(); return true;
+}
+
+document.addEventListener('click', ev=>{
+  const el = ev.target.closest('[data-a]'); if(!el) return;
+  const a = el.dataset.a, id = el.dataset.id;
+  switch(a){
+    case 'tab': S.tab=el.dataset.t; if(S.tab==='journal') S.jdate=todayKey(); hap.tap(); save(); render(); window.scrollTo(0,0); break;
+    case 'step': go(+el.dataset.i); break;
+    case 'gostep': S.tab='plan'; go(+el.dataset.i); break;
+    case 'next':
+      if(S.step===0 && S.stickers.length<3){ hap.err(); toast('Kamida bir nechta maqsad yozing'); return; }
+      if(S.step===1 && chosen().length<1){ hap.err(); toast('Eng muhim 3–4 maqsadni tanlang'); return; }
+      go(S.step+1); break;
+    case 'prev': go(S.step-1); break;
+    case 't-start': { const l=timeLeft()||1200; S.timer.endAt=Date.now()+l*1000; hap.tap(); save(); render(); setTimeout(()=>{const i=$('#stInput'); i&&i.focus();},50); break; }
+    case 't-pause': S.timer.left=timeLeft(); S.timer.endAt=null; save(); render(); break;
+    case 't-reset': S.timer={endAt:null,left:1200}; save(); render(); break;
+    case 'add-st': { const i=$('#stInput'); if(addSticker(i.value)){ render(); const n=$('#stInput'); n&&n.focus(); } break; }
+    case 'sug': if(addSticker(el.dataset.t)) render(); break;
+    case 'del-st': S.stickers=S.stickers.filter(s=>s.id!==id); S.subgoals=S.subgoals.filter(s=>s.goalId!==id); save(); render(); break;
+    case 'choose': { const s=S.stickers.find(x=>x.id===id); if(!s) return;
+      if(!s.chosen && chosen().length>=4){ hap.err(); toast('Baffet qoidasi: ko‘pi bilan 4 ta!'); return; }
+      s.chosen=!s.chosen; hap.tap(); save(); render(); break; }
+    case 'goal': S.activeGoal=id; S.activeSub=null; save(); render(); break;
+    case 'sub': S.activeSub=id; save(); render(); break;
+    case 'del-sub': ev.stopPropagation(); S.subgoals=S.subgoals.filter(s=>s.id!==id); save(); render(); break;
+    case 'add-sub': { const i=$('#subInput'), t=(i.value||'').trim(); if(!t) return;
+      const s={id:uid(),goalId:S.activeGoal,title:t,date:'',tasks:[]}; S.subgoals.push(s); S.activeSub=s.id; hap.tap(); save(); render(); const n=$('#taskInput'); n&&n.focus(); break; }
+    case 'add-task': { const i=$('#taskInput'); if(addTask(el.dataset.s,i.value)){ render(); const n=$('#taskInput'); n&&n.focus(); } break; }
+    case 'del-task': { const s=S.subgoals.find(x=>x.id===el.dataset.s); if(s){ s.tasks=s.tasks.filter(t=>t.id!==id); save(); render(); } break; }
+    case 'tt': { const r=findTask(el.dataset.s,id); if(r&&r[1]){ r[1].done=!r[1].done; r[1].done?hap.ok():hap.tap(); if(r[1].done) toast('Zo‘r! Yana bir qadam oldinga 💪'); save(); const y=window.scrollY; render(); window.scrollTo(0,y);} break; }
+    case 'level': S.level = S.level===+el.dataset.i ? null : +el.dataset.i; hap.tap(); save(); render(); break;
+    case 'cl': { const k=todayKey(), arr=S.checklist.days[k]||[]; const i=arr.indexOf(id);
+      if(i>=0) arr.splice(i,1); else arr.push(id); S.checklist.days[k]=arr;
+      const p=dayStat(k); if(p>=100){ hap.ok(); toast('🔥 Bugungi checklist 100%! Ajoyib!'); } else hap.tap();
+      save(); const y=window.scrollY; render(); window.scrollTo(0,y); break; }
+    case 'cl-edit': clEdit=!clEdit; render(); break;
+    case 'cl-add': { const i=$('#clInput'), t=(i.value||'').trim(); if(!t) return; S.checklist.items.push({id:uid(),text:t}); save(); render(); const n=$('#clInput'); n&&n.focus(); break; }
+    case 'cl-del': S.checklist.items=S.checklist.items.filter(x=>x.id!==id); save(); render(); break;
+    case 'j-prev': S.jdate=addDays(S.jdate,-1); render(); break;
+    case 'j-next': if(S.jdate<todayKey()){ S.jdate=addDays(S.jdate,1); render(); } break;
+    case 'j-today': S.jdate=todayKey(); render(); break;
+    case 'j-go': S.jdate=el.dataset.k; render(); window.scrollTo(0,0); break;
+    case 'j-mood': jSet(e=>{ e.mood = e.mood===+el.dataset.i?null:+el.dataset.i; }); hap.tap(); render(); break;
+    case 'j-level': jSet(e=>{ e.level = e.level===+el.dataset.i?null:+el.dataset.i; }); hap.tap(); render(); break;
+    case 'j-top': jSet(e=>{ const t=e.top[+el.dataset.i]; t.d=!t.d; }); hap.tap(); { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
+  }
+});
+
+document.addEventListener('keydown', ev=>{
+  if(ev.key!=='Enter' || ev.target.tagName==='TEXTAREA') return;
+  const t = ev.target;
+  if(t.id==='stInput'){ ev.preventDefault(); if(addSticker(t.value)){ render(); $('#stInput').focus(); } }
+  else if(t.id==='subInput'){ ev.preventDefault(); document.querySelector('[data-a="add-sub"]').click(); }
+  else if(t.id==='taskInput'){ ev.preventDefault(); if(addTask(t.dataset.s,t.value)){ render(); $('#taskInput').focus(); } }
+  else if(t.id==='clInput'){ ev.preventDefault(); document.querySelector('[data-a="cl-add"]').click(); }
+  else if(t.dataset.nb){ ev.preventDefault(); const sid=t.dataset.nb; if(addTask(sid,t.value)){ render(); const n=document.querySelector(`[data-nb="${sid}"]`); n&&n.focus(); } }
+  else if(t.dataset.jt!=null){ ev.preventDefault(); t.blur(); }
+});
+
+document.addEventListener('change', ev=>{
+  const t = ev.target;
+  if(t.dataset.dl){ const s=S.stickers.find(x=>x.id===t.dataset.dl); if(s){ s.deadline=t.value; hap.tap(); save(); render(); } }
+  if(t.dataset.sd){ const s=S.subgoals.find(x=>x.id===t.dataset.sd); if(s){ s.date=t.value; save(); render(); } }
+});
+
+document.addEventListener('input', ev=>{
+  const t = ev.target;
+  if(t.dataset.j){ jSet(e=>{ e[t.dataset.j]=t.value; }); }
+  else if(t.dataset.jt!=null){ jSet(e=>{ e.top[+t.dataset.jt].t=t.value; }); }
+});
+
+render();
+cloudLoad();
+})();
+</script>
+</body>
+</html>
