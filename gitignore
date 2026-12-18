@@ -1,0 +1,4 @@
+.env
+ideal-yil-zaxira*.json
+*.backup.html
+node_modules/

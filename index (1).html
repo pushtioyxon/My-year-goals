@@ -215,17 +215,26 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:22px 0 10px}
 
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:50;max-width:88vw;text-align:center;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.gear{width:38px;height:38px;border-radius:10px;background:#fff;font-size:18px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+.srow:last-child{border-bottom:0}.srow span{color:var(--muted);font-weight:600}.srow b{text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btns .btn{flex:1}
+.info{font-size:14px;line-height:1.5;color:#3d424c;margin:0}
+.info li{margin:4px 0}
+textarea.field{width:100%;resize:vertical;font-family:ui-monospace,monospace;font-size:13px}
+.foot{text-align:center}
+#loading{position:fixed;inset:0;background:var(--bg);z-index:100;display:grid;place-items:center;text-align:center;font-size:16px}
 .foot{text-align:center;color:#9AA1AC;font-size:12px;margin-top:26px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo">IDEAL YIL<small>by Sevara</small></div>
-    <div class="year">2027</div>
+    <div class="logo">IDEAL YIL<small>BEPUL DARS</small></div>
+    <div class="row" style="align-items:center"><button class="gear" data-a="tab" data-t="data" aria-label="Ma’lumotlar va zaxira">⚙️</button><div class="year">2027</div></div>
   </div>
   <main id="app"></main>
-  <div class="foot">©manba Davronbek Turdiev</div>
+  <div class="foot">© Davronbek Turdiev</div>
 </div>
 <nav class="bottom"><div class="in" id="tabs"></div></nav>
 <div class="toast" id="toast"></div>
@@ -293,40 +302,80 @@ function load(){
 }
 let S = load();
 S.jdate = todayKey();
+const freshDevice = !S.updated;   // bu qurilmada hali ma'lumot yo'q
 
 const cloud = (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) ? tg.CloudStorage : null;
-let cloudT = null;
+// cloudReady: bulutdagi ma'lumot o'qib bo'linmaguncha bulutga YOZMAYMIZ (yangi qurilmada eski ma'lumot ustidan bo'sh holat yozilib ketmasligi uchun)
+let cloudT = null, cloudReady = false, cloudStatus = cloud ? 'loading' : 'off', lastSync = 0;
 function save(){
   S.updated = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-  if(cloud){ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1200); }
+  if(cloud && cloudReady){ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1200); }
 }
 function cloudSave(){
   try{
-    const str = JSON.stringify(S), size = 3800, n = Math.ceil(str.length/size);
-    for(let i=0;i<n;i++) cloud.setItem('iy_'+i, str.slice(i*size,(i+1)*size));
-    cloud.setItem('iy_n', String(n));
-  }catch(e){}
+    const str = JSON.stringify(S), size = 3800, n = Math.max(1, Math.ceil(str.length/size));
+    let pending = n, failed = false;
+    const finish = () => cloud.setItem('iy_n', String(n), err => {
+      cloudStatus = (err || failed) ? 'error' : 'ok'; if(!err && !failed) lastSync = Date.now();
+      if(S.tab==='data') render();
+    });
+    for(let i=0;i<n;i++) cloud.setItem('iy_'+i, str.slice(i*size,(i+1)*size), err => { if(err) failed = true; if(--pending===0) finish(); });
+  }catch(e){ cloudStatus='error'; }
 }
 function cloudLoad(){
   if(!cloud) return;
+  const ready = pushLocal => { cloudReady = true; cloudStatus = 'ok'; hideLoading();
+    if(pushLocal && S.updated){ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 300); }
+    if(S.tab==='data') render(); };
   try{
     cloud.getItem('iy_n', (err,v)=>{
-      const n = parseInt(v,10); if(err || !n) return;
+      if(err){ cloudStatus='error'; hideLoading(); if(S.tab==='data') render(); return; }
+      const n = parseInt(v,10);
+      if(!n) return ready(true);                      // bulutda hali hech narsa yo'q
       const keys = []; for(let i=0;i<n;i++) keys.push('iy_'+i);
       cloud.getItems(keys, (e2,vals)=>{
-        if(e2 || !vals) return;
-        try{
-          const data = JSON.parse(keys.map(k=>vals[k]||'').join(''));
-          if(data && data.updated > S.updated){
-            S = Object.assign(defaults(), data); S.jdate = todayKey();
-            try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-            render();
-          }
-        }catch(e){}
+        if(e2 || !vals){ cloudStatus='error'; hideLoading(); if(S.tab==='data') render(); return; }
+        let data = null;
+        try{ data = JSON.parse(keys.map(k=>vals[k]||'').join('')); }catch(e){}
+        if(data && (data.updated > S.updated || freshDevice)){   // yangi qurilmada doim bulut ustun
+          const tab = S.tab;
+          S = Object.assign(defaults(), data); S.jdate = todayKey(); S.tab = tab;
+          try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+          lastSync = Date.now(); ready(false); render();
+        } else ready(true);                           // lokal nusxa yangiroq — bulutga yuboramiz
       });
     });
-  }catch(e){}
+  }catch(e){ cloudStatus='error'; }
+}
+
+function hideLoading(){ const l=document.getElementById('loading'); if(l) l.remove(); }
+if(cloud && freshDevice){
+  const l=document.createElement('div'); l.id='loading';
+  l.innerHTML='<div><div style="font-size:34px">☁️</div><b>Ma’lumotlaringiz yuklanmoqda…</b></div>';
+  document.body.appendChild(l); setTimeout(hideLoading, 6000);
+}
+
+/* ---------- zaxira (eksport / import) ---------- */
+const b64e = str => btoa(unescape(encodeURIComponent(str)));
+const b64d = str => decodeURIComponent(escape(atob(str)));
+function ask(msg, cb){
+  try{ if(tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) return tg.showConfirm(msg, ok=>{ if(ok) cb(); }); }catch(e){}
+  if(window.confirm(msg)) cb();
+}
+function exportData(){ const o = Object.assign({}, S); delete o.timer; return JSON.stringify(o); }
+function doImport(raw){
+  raw = (raw||'').trim(); if(!raw){ toast('Zaxira kodi yoki fayl kerak'); return; }
+  let data = null;
+  try{ data = JSON.parse(raw.startsWith('IY1:') ? b64d(raw.slice(4)) : raw); }catch(e){}
+  if(!data || typeof data!=='object' || !Array.isArray(data.stickers) || !data.checklist || typeof data.journal!=='object'){
+    hap.err(); toast('Zaxira noto‘g‘ri yoki buzilgan'); return;
+  }
+  ask('Hozirgi ma’lumotlar zaxiradagi bilan almashtiriladi. Davom etasizmi?', ()=>{
+    S = Object.assign(defaults(), data); S.jdate = todayKey(); S.tab = 'data';
+    if(cloud && cloudStatus!=='error') cloudReady = true;   // foydalanuvchi ataylab tikladi — bulutga ham yozamiz
+    save(); hap.ok(); toast('✅ Ma’lumotlar tiklandi'); render();
+  });
 }
 
 function toast(msg){
@@ -520,10 +569,47 @@ function vJournal(){
 function hasContent(e){ return e && (e.mood!=null || e.level || e.step || e.grat || e.learn || e.tomorrow || (e.top||[]).some(t=>t.t)); }
 function jSet(fn){ const k=S.jdate; const e=jEntry(k); fn(e); S.journal[k]=e; save(); const sv=$('#saved'); if(sv){ sv.textContent='✓ Saqlandi'; clearTimeout(jSet._t); jSet._t=setTimeout(()=>{sv.textContent='';},1200);} }
 
+/* data / backup page */
+function vData(){
+  const tasks = S.subgoals.reduce((a,x)=>a+x.tasks.length,0);
+  const jn = Object.keys(S.journal).filter(k=>hasContent(S.journal[k])).length;
+  const st = {off:'❌ Yo‘q (oddiy brauzerda ochilgan)', loading:'⏳ Ulanmoqda…', ok:'✅ Ulangan', error:'⚠️ Xatolik — zaxira oling'}[cloudStatus];
+  const tm = x => { if(!x) return '—'; const d=new Date(x); return d.getDate()+'-'+MONTHS[d.getMonth()]+', '+pad(d.getHours())+':'+pad(d.getMinutes()); };
+  return `<h1>Mening <em>ma’lumotlarim</em></h1>
+  <div class="card">
+    <div class="srow"><span>Telegram bulut</span><b>${st}</b></div>
+    <div class="srow"><span>Oxirgi o‘zgarish</span><b>${tm(S.updated)}</b></div>
+    ${cloud?`<div class="srow"><span>Bulutga saqlangan</span><b>${tm(lastSync)}</b></div>`:''}
+    <div class="srow"><span>Stikerlar / tanlangan</span><b>${S.stickers.length} / ${chosen().length}</b></div>
+    <div class="srow"><span>Oraliq maqsad / topshiriq</span><b>${S.subgoals.length} / ${tasks}</b></div>
+    <div class="srow"><span>Kundalik yozuvlari</span><b>${jn} kun</b></div>
+  </div>
+  ${!cloud?`<div class="card" style="margin-top:10px;background:#FFF6D6"><p class="info">Siz saytni oddiy brauzerda ochgansiz: ma’lumotlar <b>faqat shu brauzerda</b> saqlanadi. Ma’lumotlar barcha qurilmalaringizda chiqishi uchun ilovani <b>Telegram bot ichidan</b> oching.</p></div>`:''}
+
+  <h2>📤 Zaxira <em>nusxa</em></h2>
+  <div class="card"><p class="info">Ma’lumotlaringizni boshqa qurilmaga yoki manzilga ko‘chirish uchun zaxira oling. Haftada bir marta zaxira olib qo‘yish tavsiya etiladi.</p>
+    <div class="btns"><button class="btn" data-a="exp-file">Faylga yuklab olish</button><button class="btn g" data-a="exp-copy">Kodni nusxalash</button></div>
+    <textarea class="field" id="expBox" rows="4" readonly style="display:none;margin-top:10px"></textarea></div>
+
+  <h2>📥 <em>Tiklash</em></h2>
+  <div class="card"><p class="info">Zaxira kodini joylang yoki <b>.json</b> faylni tanlang.</p>
+    <textarea class="field" id="impText" rows="4" placeholder="IY1:eyJ2IjoxLCJ1cGRhdGVkIjo…" style="margin-top:10px"></textarea>
+    <div class="btns"><button class="btn" data-a="imp-text">Koddan tiklash</button><label class="btn ghost" style="background:var(--bg);text-align:center">Fayldan tiklash<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" hidden></label></div></div>
+
+  <h2>🔒 <em>Xavfsizlik</em></h2>
+  <div class="card"><ul class="info" style="padding-left:18px">
+    <li>Ma’lumotlaringizni <b>faqat siz</b> ko‘rasiz: ular serverda emas, telefoningizda va Telegram akkauntingizda saqlanadi.</li>
+    <li>Boshqa foydalanuvchilar sizning maqsad va kundaligingizni ko‘ra olmaydi, siz ham ularnikini ko‘rmaysiz.</li>
+    <li>Zaxira kodi — sizning shaxsiy kundaligingiz. Uni hech kimga yubormang.</li>
+  </ul></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" style="background:var(--red)" data-a="wipe">🗑 Hammasini o‘chirish</button></div>
+  <div class="btns"><button class="btn ghost" data-a="tab" data-t="plan">← Ilovaga qaytish</button></div>`;
+}
+
 /* ---------- render ---------- */
 function render(){
   const app = $('#app');
-  app.innerHTML = S.tab==='plan' ? vPlan() : S.tab==='check' ? vCheck() : vJournal();
+  app.innerHTML = S.tab==='plan' ? vPlan() : S.tab==='check' ? vCheck() : S.tab==='data' ? vData() : vJournal();
   $('#tabs').innerHTML = [['plan','🗺️','Yo‘l xaritasi'],['check','✅','Checklist'],['journal','📔','Kundalik']]
     .map(([t,e,l])=>`<button class="tab ${S.tab===t?'on':''}" data-a="tab" data-t="${t}"><span class="e">${e}</span>${l}</button>`).join('');
   if(S.tab==='plan'){ const on=document.querySelector('.st.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'}); }
@@ -587,6 +673,21 @@ document.addEventListener('click', ev=>{
     case 'j-go': S.jdate=el.dataset.k; render(); window.scrollTo(0,0); break;
     case 'j-mood': jSet(e=>{ e.mood = e.mood===+el.dataset.i?null:+el.dataset.i; }); hap.tap(); render(); break;
     case 'j-level': jSet(e=>{ e.level = e.level===+el.dataset.i?null:+el.dataset.i; }); hap.tap(); render(); break;
+    case 'exp-file': {
+      try{
+        const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([exportData()],{type:'application/json'}));
+        a.download='ideal-yil-zaxira-'+todayKey()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+        toast(tg && tg.initData ? 'Fayl yuklanmasa — “Kodni nusxalash”ni bosing' : '✅ Zaxira fayli yuklandi');
+      }catch(e){ toast('Yuklab bo‘lmadi — “Kodni nusxalash”ni bosing'); }
+      break; }
+    case 'exp-copy': {
+      const code='IY1:'+b64e(exportData());
+      const show=()=>{ const b=$('#expBox'); b.style.display='block'; b.value=code; b.focus(); b.select(); toast('Kodni belgilab, nusxa oling'); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(()=>{ hap.ok(); toast('✅ Zaxira kodi nusxalandi. Uni xavfsiz joyda saqlang'); }, show); else show();
+      break; }
+    case 'imp-text': doImport($('#impText').value); break;
+    case 'wipe': ask('Barcha maqsad, checklist va kundalik yozuvlari o‘chiriladi (Telegram bulutidan ham). Buni qaytarib bo‘lmaydi. Avval zaxira olganmisiz?', ()=>{
+      S = defaults(); S.jdate=todayKey(); S.tab='data'; if(cloud && cloudStatus!=='error') cloudReady=true; save(); render(); toast('Ma’lumotlar o‘chirildi'); }); break;
     case 'j-top': jSet(e=>{ const t=e.top[+el.dataset.i]; t.d=!t.d; }); hap.tap(); { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
   }
 });
@@ -604,6 +705,7 @@ document.addEventListener('keydown', ev=>{
 
 document.addEventListener('change', ev=>{
   const t = ev.target;
+  if(t.id==='impFile' && t.files && t.files[0]){ const r=new FileReader(); r.onload=()=>doImport(String(r.result)); r.readAsText(t.files[0]); t.value=''; return; }
   if(t.dataset.dl){ const s=S.stickers.find(x=>x.id===t.dataset.dl); if(s){ s.deadline=t.value; hap.tap(); save(); render(); } }
   if(t.dataset.sd){ const s=S.subgoals.find(x=>x.id===t.dataset.sd); if(s){ s.date=t.value; save(); render(); } }
 });
