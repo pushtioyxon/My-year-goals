@@ -176,6 +176,10 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:22px 0 10px}
 .wd div{height:30px;border-radius:8px;background:var(--bg);margin-bottom:4px;position:relative;overflow:hidden}
 .wd div i{position:absolute;left:0;right:0;bottom:0;background:var(--mint)}
 .wd.today{color:var(--ink)}
+.wd.sel div{outline:2px solid var(--ink);outline-offset:-2px}.wd.sel{color:var(--ink)}
+.dnav{display:flex;align-items:center;gap:8px}
+.dnav button.ar{width:34px;height:34px;border-radius:10px;background:var(--bg);font-size:17px;font-weight:800}
+.pastnote{background:var(--mint-soft);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cl{display:flex;flex-direction:column}
 .cli{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px;text-align:left;width:100%}
 .cli:last-child{border-bottom:0}
@@ -520,22 +524,24 @@ function streak(){
   while(dayStat(k) >= 100 && n < 3650){ n++; k = addDays(k,-1); }
   return n;
 }
-let clEdit = false;
+let clEdit = false, clDate = null;
+const clKey = () => (clDate && clDate < todayKey()) ? clDate : todayKey();
 function vCheck(){
-  const k = todayKey(), d = fromKey(k), doneIds = S.checklist.days[k]||[], p = dayStat(k);
+  const tk = todayKey(), k = clKey(), isToday = k===tk, d = fromKey(k), doneIds = S.checklist.days[k]||[], p = dayStat(k);
   const pending = [];
   S.subgoals.forEach(s=>{ if(!chosen().some(g=>g.id===s.goalId)) return; s.tasks.forEach(t=>{ if(!t.done) pending.push([s,t]); }); });
-  const week=[]; for(let i=6;i>=0;i--) week.push(addDays(k,-i));
+  const week=[]; for(let i=6;i>=0;i--) week.push(addDays(tk,-i));
   const doneTasks = S.subgoals.reduce((a,s)=>a+s.tasks.filter(t=>t.done).length,0);
   return `<h1>Kunlik <em>checklist</em></h1>
-  <div class="card"><div class="dayhead"><div><div class="d">${d.getDate()}-${MONTHS[d.getMonth()]}</div><div class="w">${WD[d.getDay()]}</div></div>
+  <div class="card">${!isToday?`<div class="pastnote"><span>⏪ O‘tgan kunni belgilayapsiz</span><button class="btn sm ghost" data-a="cl-today">Bugunga qaytish</button></div>`:''}
+    <div class="dayhead"><div class="dnav"><button class="ar" data-a="cl-prev">‹</button><div><div class="d">${d.getDate()}-${MONTHS[d.getMonth()]}</div><div class="w">${WD[d.getDay()]}${isToday?' · bugun':''}</div></div><button class="ar" data-a="cl-next" ${isToday?'disabled style="opacity:.3"':''}>›</button></div>
     <div class="prog"><div class="ring" style="--p:${p}"><span>${p}%</span></div></div></div>
     <div class="cl">${S.checklist.items.map(it=>{ const on=doneIds.includes(it.id);
       return clEdit? `<div class="cli"><span>${esc(it.text)}</span><button class="x" data-a="cl-del" data-id="${it.id}">O‘chirish</button></div>`
       : `<button class="cli ${on?'done':''}" data-a="cl" data-id="${it.id}"><span class="cb ${on?'on':''}">${on?'✓':''}</span><span>${esc(it.text)}</span></button>`;}).join('')}</div>
     ${clEdit?`<div class="row" style="margin-top:12px"><input class="field" id="clInput" maxlength="70" placeholder="Yangi odat qo‘shish" enterkeyhint="done"><button class="btn" data-a="cl-add">＋</button></div>`:''}
     <div style="text-align:right;margin-top:10px"><button class="btn sm ghost" style="background:var(--bg)" data-a="cl-edit">${clEdit?'Tayyor':'✎ Tahrirlash'}</button></div>
-    <div class="week">${week.map(w=>{const wd=fromKey(w);return `<div class="wd ${w===k?'today':''}"><div><i style="height:${dayStat(w)}%"></i></div>${WDS[wd.getDay()]}</div>`;}).join('')}</div>
+    <div class="week">${week.map(w=>{const wd=fromKey(w);return `<button class="wd ${w===tk?'today':''} ${w===k?'sel':''}" data-a="cl-day" data-k="${w}"><div><i style="height:${dayStat(w)}%"></i></div>${WDS[wd.getDay()]}</button>`;}).join('')}</div>
   </div>
   <div class="stats"><div class="stat"><b>🔥 ${streak()}</b><span>kun ketma-ket 100%</span></div><div class="stat"><b>✅ ${doneTasks}</b><span>lokal topshiriq bajarildi</span></div></div>
   <div class="sechead"><h2>Rejadagi <em>topshiriqlar</em></h2></div>
@@ -634,7 +640,7 @@ document.addEventListener('click', ev=>{
   const el = ev.target.closest('[data-a]'); if(!el) return;
   const a = el.dataset.a, id = el.dataset.id;
   switch(a){
-    case 'tab': S.tab=el.dataset.t; if(S.tab==='journal') S.jdate=todayKey(); hap.tap(); save(); render(); window.scrollTo(0,0); break;
+    case 'tab': S.tab=el.dataset.t; if(S.tab==='journal') S.jdate=todayKey(); if(S.tab==='check') clDate=null; hap.tap(); save(); render(); window.scrollTo(0,0); break;
     case 'step': go(+el.dataset.i); break;
     case 'gostep': S.tab='plan'; go(+el.dataset.i); break;
     case 'next':
@@ -660,10 +666,14 @@ document.addEventListener('click', ev=>{
     case 'del-task': { const s=S.subgoals.find(x=>x.id===el.dataset.s); if(s){ s.tasks=s.tasks.filter(t=>t.id!==id); save(); render(); } break; }
     case 'tt': { const r=findTask(el.dataset.s,id); if(r&&r[1]){ r[1].done=!r[1].done; r[1].done?hap.ok():hap.tap(); if(r[1].done) toast('Zo‘r! Yana bir qadam oldinga 💪'); save(); const y=window.scrollY; render(); window.scrollTo(0,y);} break; }
     case 'level': S.level = S.level===+el.dataset.i ? null : +el.dataset.i; hap.tap(); save(); render(); break;
-    case 'cl': { const k=todayKey(), arr=S.checklist.days[k]||[]; const i=arr.indexOf(id);
+    case 'cl': { const k=clKey(), arr=S.checklist.days[k]||[]; const i=arr.indexOf(id);
       if(i>=0) arr.splice(i,1); else arr.push(id); S.checklist.days[k]=arr;
-      const p=dayStat(k); if(p>=100){ hap.ok(); toast('🔥 Bugungi checklist 100%! Ajoyib!'); } else hap.tap();
+      const p=dayStat(k); if(p>=100){ hap.ok(); toast(k===todayKey()?'🔥 Bugungi checklist 100%! Ajoyib!':'🔥 '+fmtShort(k)+' checklisti 100%!'); } else hap.tap();
       save(); const y=window.scrollY; render(); window.scrollTo(0,y); break; }
+    case 'cl-prev': clDate=addDays(clKey(),-1); hap.tap(); render(); break;
+    case 'cl-next': { const n=addDays(clKey(),1); clDate = n<todayKey()?n:null; hap.tap(); render(); break; }
+    case 'cl-today': clDate=null; hap.tap(); render(); break;
+    case 'cl-day': clDate = el.dataset.k<todayKey()?el.dataset.k:null; hap.tap(); render(); break;
     case 'cl-edit': clEdit=!clEdit; render(); break;
     case 'cl-add': { const i=$('#clInput'), t=(i.value||'').trim(); if(!t) return; S.checklist.items.push({id:uid(),text:t}); save(); render(); const n=$('#clInput'); n&&n.focus(); break; }
     case 'cl-del': S.checklist.items=S.checklist.items.filter(x=>x.id!==id); save(); render(); break;
